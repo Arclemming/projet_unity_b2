@@ -1,44 +1,23 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class Barre_de_vie : MonoBehaviour
 {
-    public ParticleSystem attackEffect = null;
-    private Vector2 movementInput = Vector2.zero;
-    public int damage = 1;
     public int maxhealth = 10;
     public bool isPlayer = false;
-
     public bool isInvincible = false;
-    public AudioClip hitSound = null;
+                       
+    public ParticleSystem deathEffect = null;     
+    public Image healthBar = null;                 
 
     private UI_Manager uiManager = null;
     private int Health = 0;
-    private AudioSource audioSource = null;
-    public Barre_de_vie playerHealth = null;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-      Debug.Log("Barre_de_vie");
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-       
-    }
-
-
 
     private void Awake()
     {
         uiManager = FindAnyObjectByType<UI_Manager>();
         Health = maxhealth;
-
-        audioSource = GetComponent<AudioSource>();
     }
 
     public void TakeDamage(int amount)
@@ -46,35 +25,44 @@ public class Barre_de_vie : MonoBehaviour
         if (isInvincible)
             return;
 
-        maxhealth -= amount;
+        Health -= amount;
 
-        if (isPlayer)
-        {
-            float healthRatio = (float)maxhealth / Health;
+        float healthRatio = (float)Health / maxhealth;
+
+      
+        if (isPlayer && uiManager != null)
             uiManager.SetPlayerHealth(healthRatio);
 
-            audioSource.PlayOneShot(hitSound);
+      
+        if (healthBar != null)
+            healthBar.fillAmount = healthRatio;
+
+      
+        if (!isPlayer && healthRatio <= 0.5f)
+        {
+            Enemi enemy = GetComponent<Enemi>();
+            if (enemy != null)
+                enemy.Enrage();
         }
 
-        if (maxhealth <= 0)
+        if (Health <= 0)
         {
             if (isPlayer)
+            {
+               
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
             else
+            {
+                if (deathEffect != null)
+                {
+                    ParticleSystem effect = Instantiate(deathEffect, transform.position, Quaternion.identity);
+                    effect.Play();
+                    Destroy(effect.gameObject, 2f);
+                }
+
                 Destroy(gameObject);
+            }
         }
     }
-
-
-
-   
-
-    
-
-
-
-
-
-   
-  
 }

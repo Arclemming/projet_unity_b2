@@ -11,11 +11,7 @@ public class playercontrol : MonoBehaviour
     private bool isSprinting = false;
     public Animator animator = null;
     public ParticleSystem attackEffect = null;
-
-    
     private Vector2 lastDirection = Vector2.down;
-
-   
     public int buffDamage = 2;
     public float buffSpeed = 2.0f;
     public float buffDuration = 5.0f;
